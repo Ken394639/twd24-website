@@ -18,6 +18,10 @@
 
   let posterByCode = {};
   let frameByAlbum = {};
+  /* Per-tile object-position when square mosaic crops important tops (e.g. peaks). */
+  const frameObjectPos = {
+    "72157641389332225": ["center top", "center", "center", "center"],
+  };
 
   const eventCover = {
     DXzRBfokTA4: "images/album-covers/72177720333401952.jpg",
@@ -165,12 +169,16 @@
           media.className = "album-video";
           media.controls = true;
           media.playsInline = true;
-          media.preload = "none";
+          media.preload = "metadata";
           media.dataset.src = frames.video;
-          media.dataset.poster = frames.poster || "";
+          if (frames.poster) {
+            media.poster = frames.poster;
+            media.dataset.poster = frames.poster;
+          }
           media.setAttribute("aria-label", label);
         } else if (frames && frames.photos && frames.photos.length > 1) {
           const count = Math.min(frames.photos.length, 4);
+          const positions = frameObjectPos[albumId] || [];
           media = document.createElement("span");
           media.className = "album-shots shots-" + count;
           frames.photos.slice(0, count).forEach((file, index) => {
@@ -178,6 +186,7 @@
             img.alt = index === 0 ? label : "";
             img.decoding = "async";
             img.dataset.src = "images/album-frames/" + albumId + "/" + file;
+            if (positions[index]) img.style.objectPosition = positions[index];
             media.appendChild(img);
           });
         } else {
@@ -492,7 +501,7 @@
       boot(posters, framesFrom(window.ALBUM_FRAMES));
       return;
     }
-    fetch("images/album-frames/index.json?v=1")
+    fetch("images/album-frames/index.json?v=5")
       .then((response) => (response.ok ? response.json() : {}))
       .then((raw) => boot(posters, framesFrom(raw)))
       .catch(() => boot(posters, {}));
