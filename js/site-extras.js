@@ -501,7 +501,7 @@
       boot(posters, framesFrom(window.ALBUM_FRAMES));
       return;
     }
-    fetch("images/album-frames/index.json?v=5")
+    fetch("images/album-frames/index.json?v=6")
       .then((response) => (response.ok ? response.json() : {}))
       .then((raw) => boot(posters, framesFrom(raw)))
       .catch(() => boot(posters, {}));
